@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Access Gate</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root { --blue:#1677ff; --text:#111; --muted:#6b7280; }
+    * { box-sizing:border-box; }
+    body { font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial,sans-serif; margin:0; background:#fff; color:var(--text); }
+    header { background:var(--blue); color:#fff; padding:14px 16px; font-weight:600; text-align:center; }
+    .wrap { max-width:420px; margin:0 auto; padding:20px 18px 90px; }
+    .profile { text-align:center; margin-top:10px; }
+    .avatar { width:108px; height:108px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 10px; border:2px solid #eee; }
+    .name { font-weight:700; font-size:20px; margin:6px 0 2px; }
+    .meta { font-size:12px; color:var(--muted); }
+    .role { color:#e86; font-size:12px; margin-top:3px; }
+    h2 { text-align:center; font-size:22px; margin:18px 0 8px; }
+    .qr-area { display:grid; place-items:center; margin:8px 0 6px; }
+    #qrcode { padding:8px; background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e5e7eb inset; }
+    .countdown { text-align:center; font-size:14px; color:var(--muted); margin:8px 0 16px; }
+    .actions { display:flex; gap:14px; margin-top:18px; }
+    .btn { flex:1; background:var(--blue); color:#fff; border:none; padding:14px 16px; border-radius:16px; font-weight:600; cursor:pointer; }
+    .tabs { position:fixed; left:0; right:0; bottom:0; border-top:1px solid #e5e7eb; background:#fff; }
+    .tabs ul { display:flex; margin:0; padding:8px 12px; list-style:none; justify-content:space-around; }
+    .tabs li { font-size:12px; color:#111; opacity:.95; }
+    .hint { text-align:center; font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>Access Gate</header>
+
+  <div class="wrap">
+    <div class="profile">
+      <!-- Reuses the exact photo supplied. Replace the src with your hosted URL if needed. -->
+      <img class="avatar" src="image.jpeg" alt="Profile photo" />
+      <div class="name">محمد شريف حسن السيد</div>
+      <div class="meta">unit number: [4][المنطقة الرابعة] | 8 [قصر الشوق]</div>
+      <div class="role">SubOwner</div>
+    </div>
+
+    <h2>Show this to the gate scanner</h2>
+
+    <div class="qr-area">
+      <div id="qrcode"></div>
+    </div>
+
+    <div class="countdown" id="countLabel">
+      Refreshes automatically in <strong id="seconds">29</strong> sec
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="inviteGuest">Invite a Guest</button>
+      <button class="btn" id="inviteBeach">Invite to Beach</button>
+    </div>
+
+    <p class="hint" id="payloadHint"></p>
+  </div>
+
+  <nav class="tabs">
+    <ul>
+      <li>Access Gate</li>
+      <li>Explore</li>
+      <li>Visits</li>
+      <li>More</li>
+    </ul>
+  </nav>
+
+  <!-- QRCode.js from CDN (no build step) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-8IsvB4b8m7cQnGmUthS3wX2J+oZrCwzj0qgGqK7m9x4kU7e9x0aG8XyQq8s+3n2U4xJq0mM4pO0hZ8V6+9S+3w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <script>
+    // Random payload with timestamp so each QR is unique
+    function generatePayload() {
+      const rand = Math.random().toString(36).slice(2, 10);
+      const ts = Date.now();
+      return JSON.stringify({ token: rand, ts, scope: "gate", unit: "15-4-8" });
+    }
+
+    // Initialize QR
+    const qrEl = document.getElementById("qrcode");
+    let qr = new QRCode(qrEl, {
+      text: generatePayload(),
+      width: 224,
+      height: 224,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    }); // Uses QRCode.js API. [5][6]
+
+    function refreshQR() {
+      qrEl.innerHTML = "";
+      qr = new QRCode(qrEl, {
+        text: generatePayload(),
+        width: 224,
+        height: 224,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      document.getElementById("payloadHint").textContent = "";
+    }
+
+    // Countdown 29 → 1 then refresh QR and restart
+    const secondsEl = document.getElementById("seconds");
+    let current = 29;
+    secondsEl.textContent = String(current);
+
+    function tick() {
+      secondsEl.textContent = String(current);
+      if (current === 1) {
+        refreshQR();
+        current = 29;
+      } else {
+        current -= 1;
+      }
+    }
+
+    // 1-second interval loop
+    const intervalId = setInterval(tick, 1000); // Standard setInterval countdown pattern. [7][8][4]
+
+    // Example button hooks (optional)
+    document.getElementById("inviteGuest").addEventListener("click", () => alert("Invite guest flow"));
+    document.getElementById("inviteBeach").addEventListener("click", () => alert("Invite to beach flow"));
+  </script>
+</body>
+</html>
